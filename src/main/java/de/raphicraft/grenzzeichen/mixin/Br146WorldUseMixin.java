@@ -45,6 +45,7 @@ public class Br146WorldUseMixin {
                 if (chunk == null) continue;
                 for (var be : chunk.getBlockEntities().values()) {
                     if (!(be instanceof FuehrerstandBr146Entity cab)) continue;
+                    if (!Br146Layout.cabTool(cab.getCachedState(), held)) continue;
                     var hit = Br146Layout.trace(cab.getPos(), cab.getCachedState(), cab.getModelOffset(), cab.getAttachedSeats(), eye, end);
                     if (hit == null || (hit.seat() == 0 && held.isEmpty())) continue;
                     double distance = eye.squaredDistanceTo(hit.result().getPos());

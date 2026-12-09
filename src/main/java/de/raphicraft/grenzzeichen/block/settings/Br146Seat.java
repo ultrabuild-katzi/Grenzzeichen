@@ -25,7 +25,11 @@ import java.util.List;
 
 public class Br146Seat extends SeatBlock {
     public Br146Seat(Settings settings) {
-        super(settings, DyeColor.BLUE);
+        this(settings, DyeColor.BLUE);
+    }
+
+    public Br146Seat(Settings settings, DyeColor color) {
+        super(settings, color);
         setDefaultState(getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.NORTH));
     }
 

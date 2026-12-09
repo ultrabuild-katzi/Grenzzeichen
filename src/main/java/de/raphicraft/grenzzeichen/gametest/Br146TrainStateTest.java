@@ -3,7 +3,9 @@ package de.raphicraft.grenzzeichen.gametest;
 import com.simibubi.create.content.trains.entity.Train;
 import de.raphicraft.grenzzeichen.block.ModBlocks;
 import de.raphicraft.grenzzeichen.block.entity.FuehrerstandBr146Entity;
+import de.raphicraft.grenzzeichen.block.entity.FuehrerstandBr442Entity;
 import de.raphicraft.grenzzeichen.block.entity.Traction;
+import de.raphicraft.grenzzeichen.block.settings.Br146Layout;
 import de.raphicraft.grenzzeichen.compat.create.Br146TrainState;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.test.GameTest;
@@ -55,6 +57,20 @@ public class Br146TrainStateTest implements FabricGameTest {
         for (long time = 10; time <= 250; time += 10)
             frequent.updateMotorGauges(time);
         expectGauges(test, frequent, 250, 225, .5);
+        test.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void br442CabHasOneDriverSeat(TestContext test) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        var state = ModBlocks.FUEHRERSTAND_BR_442.getDefaultState();
+        test.setBlockState(pos, state);
+        test.assertTrue(test.getBlockEntity(pos) instanceof FuehrerstandBr442Entity,
+                "Placing the BR 442 cab creates its own block entity");
+        test.assertTrue(Br146Layout.isCab(state), "BR 442 is driven like the BR 146");
+        test.assertTrue(Br146Layout.seatBlock(state, Br146Layout.DRIVER) == ModBlocks.BR_442_DRIVER_SEAT
+                        && Br146Layout.seatBlock(state, Br146Layout.SECOND) == null,
+                "BR 442 takes its own driver chair only");
         test.complete();
     }
 

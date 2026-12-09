@@ -1,5 +1,6 @@
 {
   "block.grenzzeichen.br_146_driver_seat": "BR 146 Fahrersitz",
+  "block.grenzzeichen.br_442_driver_seat": "BR 442 Fahrersitz (hellgrau)",
   "block.grenzzeichen.br_146_second_seat": "BR 146 Beifahrersitz",
   "itemgroup.ruby": "Eisenbahn Zubehör",
   "itemgroup.dudy": "5 Zoll Eisenbahnen",
@@ -75,6 +76,7 @@
   "block.grenzzeichen.doppeltepfeiftafel": "Signal Pf 2 – Pfeiftafel vor Bahnübergängen (DV 301)",
   "block.grenzzeichen.fuehrerstand": "Führerstand modern",
   "block.grenzzeichen.fuehrerstand_br_146": "Führerstand BR 146.2",
+  "block.grenzzeichen.fuehrerstand_br_442": "Führerstand BR 442 (Talent 2)",
   "block.grenzzeichen.trainseat1": "a seat i guess",
   "block.grenzzeichen.db_sign": "DB Sign groß",
   "block.grenzzeichen.zs3fuss": "Fuß für Signalhalterung",

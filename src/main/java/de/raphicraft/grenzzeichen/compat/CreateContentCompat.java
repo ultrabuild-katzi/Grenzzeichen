@@ -19,8 +19,11 @@ public class CreateContentCompat {
         MovingInteractionBehaviour.REGISTRY.register(ModBlocks.FUEHRERSTAND, new ControlsInteractionBehaviour());
         MovementBehaviour.REGISTRY.register(ModBlocks.FUEHRERSTAND_BR_146, new FuehrerstandMovementBehaviour());
         MovingInteractionBehaviour.REGISTRY.register(ModBlocks.FUEHRERSTAND_BR_146, new ControlsInteractionBehaviour());
+        MovementBehaviour.REGISTRY.register(ModBlocks.FUEHRERSTAND_BR_442, new FuehrerstandMovementBehaviour());
+        MovingInteractionBehaviour.REGISTRY.register(ModBlocks.FUEHRERSTAND_BR_442, new ControlsInteractionBehaviour());
         MovingInteractionBehaviour.REGISTRY.register(ModBlocks.BR_146_DRIVER_SEAT, new SeatInteractionBehaviour());
         MovingInteractionBehaviour.REGISTRY.register(ModBlocks.BR_146_SECOND_SEAT, new SeatInteractionBehaviour());
+        MovingInteractionBehaviour.REGISTRY.register(ModBlocks.BR_442_DRIVER_SEAT, new SeatInteractionBehaviour());
 
 //        REGISTRATE.register();
     }

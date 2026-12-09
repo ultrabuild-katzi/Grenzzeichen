@@ -1,7 +1,6 @@
 package de.raphicraft.grenzzeichen.client;
 
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import de.raphicraft.grenzzeichen.block.ModBlocks;
 import de.raphicraft.grenzzeichen.block.settings.Br146Layout;
 import de.raphicraft.grenzzeichen.compat.create.Br146TrainSeats;
 import de.raphicraft.grenzzeichen.network.Br146OffsetNetworking;
@@ -23,7 +22,7 @@ public final class Br146OffsetClientNetworking {
                         || train.getContraption() == null) return;
                 var contraption = train.getContraption();
                 StructureBlockInfo info = contraption.getBlocks().get(pos);
-                if (info == null || !info.state().isOf(ModBlocks.FUEHRERSTAND_BR_146)) return;
+                if (info == null || !Br146Layout.isCab(info.state())) return;
                 NbtCompound nbt = info.nbt() == null ? new NbtCompound() : info.nbt().copy();
                 nbt.putInt("ModelOffsetX", x);
                 nbt.putInt("ModelOffsetY", y);

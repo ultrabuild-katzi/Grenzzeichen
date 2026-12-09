@@ -2,7 +2,6 @@ package de.raphicraft.grenzzeichen.compat.create.mixin;
 
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.ContraptionHandlerClient;
-import de.raphicraft.grenzzeichen.block.ModBlocks;
 import de.raphicraft.grenzzeichen.block.settings.Br146Layout;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.hit.BlockHitResult;
@@ -25,7 +24,8 @@ public class ContraptionHandlerClientMixin {
         var contraption = entity.getContraption();
         BlockHitResult best = cir.getReturnValue();
         for (var info : contraption.getBlocks().values()) {
-            if (!info.state().isOf(ModBlocks.FUEHRERSTAND_BR_146) || contraption.isHiddenInPortal(info.pos())) continue;
+            if (!Br146Layout.isCab(info.state()) || contraption.isHiddenInPortal(info.pos())) continue;
+            if (!Br146Layout.cabTool(info.state(), held)) continue;
             var hit = Br146Layout.trace(info.pos(), info.state(), Br146Layout.offset(info.nbt()),
                     info.nbt() == null ? 0 : info.nbt().getInt(Br146Layout.SEATS), start, end);
             if (hit != null && (best == null || start.squaredDistanceTo(hit.result().getPos()) < start.squaredDistanceTo(best.getPos())))

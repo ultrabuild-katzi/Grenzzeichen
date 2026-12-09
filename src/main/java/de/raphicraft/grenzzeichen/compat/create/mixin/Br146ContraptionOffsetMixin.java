@@ -4,7 +4,6 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.foundation.utility.fabric.ReachUtil;
-import de.raphicraft.grenzzeichen.block.ModBlocks;
 import de.raphicraft.grenzzeichen.block.settings.Br146Layout;
 import de.raphicraft.grenzzeichen.block.settings.FuehrerstandBr146;
 import de.raphicraft.grenzzeichen.compat.create.Br146TrainSeats;
@@ -28,7 +27,7 @@ public abstract class Br146ContraptionOffsetMixin {
     @Inject(method = "handlePlayerInteraction", at = @At("HEAD"), cancellable = true)
     private void useBr146(PlayerEntity player, BlockPos pos, Direction face, Hand hand, CallbackInfoReturnable<Boolean> cir) {
         var info = contraption.getBlocks().get(pos);
-        if (hand == null || info == null || !info.state().isOf(ModBlocks.FUEHRERSTAND_BR_146)) return;
+        if (hand == null || info == null || !Br146Layout.isCab(info.state())) return;
         var train = (AbstractContraptionEntity) (Object) this;
         int seats = info.nbt() == null ? 0 : info.nbt().getInt(Br146Layout.SEATS);
         Vec3i offset = Br146Layout.offset(info.nbt());
@@ -46,7 +45,7 @@ public abstract class Br146ContraptionOffsetMixin {
             cir.setReturnValue(true);
             return;
         }
-        int seat = Br146Layout.seatItem(held);
+        int seat = Br146Layout.seatItem(info.state(), held);
         if (seat == 0 && !AllItems.WRENCH.isIn(held)) return; // Normal Create controls.
         if (!player.getWorld().isClient && player.canModifyBlocks()) {
             NbtCompound nbt = info.nbt() == null ? new NbtCompound() : info.nbt().copy();

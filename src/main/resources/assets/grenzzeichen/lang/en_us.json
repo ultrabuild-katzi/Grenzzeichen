@@ -5,6 +5,7 @@
   "itemgroup.euey": "Tools",
   "itemgroup.uuuy": "German signals",
   "block.grenzzeichen.br_146_driver_seat": "BR 146 Driver's Seat",
+  "block.grenzzeichen.br_442_driver_seat": "BR 442 Driver's Seat (Light Gray)",
   "block.grenzzeichen.br_146_second_seat": "BR 146 Second Seat",
 
   "item.grenzzeichen.ruby": "RUBYYYY",
@@ -75,6 +76,7 @@
   "block.grenzzeichen.doppeltepfeiftafel": "Signal Pf 2 - Whistle board in front of level crossings (DV 301)",
   "block.grenzzeichen.fuehrerstand": "Modern driver's cab",
   "block.grenzzeichen.fuehrerstand_br_146": "BR 146.2 driver's cab",
+  "block.grenzzeichen.fuehrerstand_br_442": "BR 442 (Talent 2) driver's cab",
   "block.grenzzeichen.trainseat1": "a seat i guess",
   "block.grenzzeichen.db_sign": "DB Sign large",
   "block.grenzzeichen.zs3fuss": "Foot for signal holder",

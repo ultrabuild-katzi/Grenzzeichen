@@ -2,8 +2,8 @@ package de.raphicraft.grenzzeichen.block.entity.client;
 
 import de.raphicraft.grenzzeichen.block.entity.FuehrerstandEntity;
 import de.raphicraft.grenzzeichen.block.entity.FuehrerstandBr146Entity;
+import de.raphicraft.grenzzeichen.block.entity.FuehrerstandBr442Entity;
 import de.raphicraft.grenzzeichen.block.settings.Br146Layout;
-import de.raphicraft.grenzzeichen.block.ModBlocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.Direction;
@@ -27,13 +27,16 @@ public class FuehrerstandRenderer extends GeoBlockRenderer<FuehrerstandEntity> {
                                RenderLayer type, VertexConsumerProvider buffers, VertexConsumer buffer,
                                float tickDelta, int light, int overlay) {
                 if (entity instanceof FuehrerstandBr146Entity cab) {
-                    Br146Displays.render(cab, matrices, buffers);
+                    if (cab instanceof FuehrerstandBr442Entity) Br442Displays.render(cab, matrices, buffers);
+                    else Br146Displays.render(cab, matrices, buffers);
+                    var state = cab.getCachedState();
                     for (int seat = Br146Layout.DRIVER; seat <= Br146Layout.SECOND; seat <<= 1) {
                         if ((cab.getAttachedSeats() & seat) == 0) continue;
-                        var block = seat == Br146Layout.DRIVER ? ModBlocks.BR_146_DRIVER_SEAT : ModBlocks.BR_146_SECOND_SEAT;
+                        var block = Br146Layout.seatBlock(state, seat);
+                        if (block == null) continue;
                         matrices.push();
                         // GeckoLib has already centered and rotated the cab; baked chair models start at a block corner.
-                        matrices.translate(Br146Layout.seatX(seat) - .5, 0, Br146Layout.SEAT_Z - .5);
+                        matrices.translate(Br146Layout.seatX(state, seat) - .5, 0, Br146Layout.seatZ(state) - .5);
                         MinecraftClient.getInstance().getBlockRenderManager().renderBlockAsEntity(
                                 block.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.SOUTH),
                                 matrices, buffers, light, overlay);

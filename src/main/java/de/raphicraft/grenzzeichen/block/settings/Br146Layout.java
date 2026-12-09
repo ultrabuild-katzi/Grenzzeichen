@@ -4,6 +4,7 @@ import com.simibubi.create.AllItems;
 import de.raphicraft.grenzzeichen.block.ModBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.hit.BlockHitResult;
@@ -18,22 +19,47 @@ public final class Br146Layout {
 
     private Br146Layout() {}
 
-    public static int seatItem(ItemStack stack) {
-        return stack.isOf(ModBlocks.BR_146_DRIVER_SEAT.asItem()) ? DRIVER
-                : stack.isOf(ModBlocks.BR_146_SECOND_SEAT.asItem()) ? SECOND : 0;
+    /** Cabs that share the BR 146 train controls, model offsets and click handling. */
+    public static boolean isCab(BlockState state) {
+        return state.isOf(ModBlocks.FUEHRERSTAND_BR_146) || state.isOf(ModBlocks.FUEHRERSTAND_BR_442);
+    }
+
+    @Nullable
+    public static Block seatBlock(BlockState state, int seat) {
+        if (state.isOf(ModBlocks.FUEHRERSTAND_BR_442))
+            return seat == DRIVER ? ModBlocks.BR_442_DRIVER_SEAT : null;
+        if (state.isOf(ModBlocks.FUEHRERSTAND_BR_146))
+            return seat == DRIVER ? ModBlocks.BR_146_DRIVER_SEAT : seat == SECOND ? ModBlocks.BR_146_SECOND_SEAT : null;
+        return null;
+    }
+
+    public static int seatItem(BlockState state, ItemStack stack) {
+        if (!(stack.getItem() instanceof BlockItem item)) return 0;
+        for (int kind = DRIVER; kind <= SECOND; kind <<= 1)
+            if (item.getBlock() == seatBlock(state, kind)) return kind;
+        return 0;
     }
 
     public static boolean cabTool(ItemStack stack) {
-        return stack.isEmpty() || seatItem(stack) != 0 || AllItems.WRENCH.isIn(stack);
+        return stack.isEmpty() || AllItems.WRENCH.isIn(stack)
+                || stack.getItem() instanceof BlockItem item && item.getBlock() instanceof Br146Seat;
+    }
+
+    public static boolean cabTool(BlockState state, ItemStack stack) {
+        return stack.isEmpty() || AllItems.WRENCH.isIn(stack) || seatItem(state, stack) != 0;
     }
 
     public static Vec3i offset(@Nullable NbtCompound nbt) {
         return nbt == null ? Vec3i.ZERO : new Vec3i(nbt.getInt("ModelOffsetX"), nbt.getInt("ModelOffsetY"), nbt.getInt("ModelOffsetZ"));
     }
 
-    // The leg openings run from 3.5 to 17 pixels on either side of the center pillar.
-    public static double seatX(int seat) { return (seat == DRIVER ? -10.25 : 10.25) / 16; }
-    public static final double SEAT_Z = -21 / 16.;
+    // The BR 442 has one central footwell; the BR 146 has one on either side of its pillar.
+    public static double seatX(BlockState state, int seat) {
+        return state.isOf(ModBlocks.FUEHRERSTAND_BR_442) ? 0 : (seat == DRIVER ? -10.25 : 10.25) / 16;
+    }
+    public static double seatZ(BlockState state) {
+        return (state.isOf(ModBlocks.FUEHRERSTAND_BR_442) ? -12 : -21) / 16.;
+    }
 
     public static Vec3d modelOffset(BlockState state, Vec3i offset) {
         Vec3i horizontal = FuehrerstandBr146.offsetToWorld(state, offset.getX(), offset.getZ());
@@ -43,8 +69,8 @@ public final class Br146Layout {
     public static Vec3d seatCenter(BlockPos pos, BlockState state, Vec3i offset, int seat) {
         Direction front = state.get(FUEHRERSTAND.FACING);
         return Vec3d.ofBottomCenter(pos).add(modelOffset(state, offset))
-                .add(Vec3d.of(front.rotateYClockwise().getVector()).multiply(seatX(seat)))
-                .add(Vec3d.of(front.getVector()).multiply(-SEAT_Z));
+                .add(Vec3d.of(front.rotateYClockwise().getVector()).multiply(seatX(state, seat)))
+                .add(Vec3d.of(front.getVector()).multiply(-seatZ(state)));
     }
 
     public static VoxelShape desk(BlockState state, Vec3i offset) {
@@ -62,7 +88,7 @@ public final class Br146Layout {
         Hit best = desk == null ? null : new Hit(0, desk);
         Direction outward = state.get(FUEHRERSTAND.FACING);
         for (int seat = DRIVER; seat <= SECOND; seat <<= 1) {
-            if ((seats & seat) == 0) continue;
+            if ((seats & seat) == 0 || seatBlock(state, seat) == null) continue;
             Vec3d center = seatCenter(BlockPos.ORIGIN, state, offset, seat);
             Vec3d back = center.add(Vec3d.of(outward.getVector()).multiply(4.5 / 16.));
             boolean alongZ = outward.getAxis() == Direction.Axis.Z;

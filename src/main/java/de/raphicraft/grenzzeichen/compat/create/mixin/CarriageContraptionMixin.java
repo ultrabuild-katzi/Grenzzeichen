@@ -2,6 +2,7 @@ package de.raphicraft.grenzzeichen.compat.create.mixin;
 
 import com.simibubi.create.content.trains.entity.CarriageContraption;
 import de.raphicraft.grenzzeichen.block.ModBlocks;
+import de.raphicraft.grenzzeichen.block.settings.Br146Layout;
 import de.raphicraft.grenzzeichen.block.settings.FUEHRERSTAND;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -39,17 +40,17 @@ public class CarriageContraptionMixin {
     public void allowUsageOfFuehrerstand(World world, BlockPos pos, CallbackInfoReturnable<Pair<StructureTemplate.StructureBlockInfo, BlockEntity>> cir) {
         BlockState blockState = world.getBlockState(pos);
 
-        if (blockState.isOf(ModBlocks.FUEHRERSTAND) || blockState.isOf(ModBlocks.FUEHRERSTAND_BR_146)) {
+        if (blockState.isOf(ModBlocks.FUEHRERSTAND) || Br146Layout.isCab(blockState)) {
             if (!blockState.contains(FUEHRERSTAND.FACING)) {
                 return;
             }
 
             Direction facing = blockState.get(FUEHRERSTAND.FACING);
             if (facing.getAxis() != this.assemblyDirection.getAxis()) {
-                if (blockState.isOf(ModBlocks.FUEHRERSTAND_BR_146))
+                if (Br146Layout.isCab(blockState))
                     this.sidewaysControls = true;
             } else {
-                boolean forwards = blockState.isOf(ModBlocks.FUEHRERSTAND_BR_146)
+                boolean forwards = Br146Layout.isCab(blockState)
                         ? facing == this.assemblyDirection
                         : facing.getOpposite() == this.assemblyDirection;
                 if (forwards)
@@ -64,7 +65,7 @@ public class CarriageContraptionMixin {
     private void recognizeBr146Conductor(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> cir) {
         StructureTemplate.StructureBlockInfo info = ((CarriageContraption) (Object) this)
                 .getBlocks().get(pos.offset(direction));
-        if (info != null && info.state().isOf(ModBlocks.FUEHRERSTAND_BR_146))
+        if (info != null && Br146Layout.isCab(info.state()))
             cir.setReturnValue(info.state().get(FUEHRERSTAND.FACING) == direction.getOpposite());
     }
 

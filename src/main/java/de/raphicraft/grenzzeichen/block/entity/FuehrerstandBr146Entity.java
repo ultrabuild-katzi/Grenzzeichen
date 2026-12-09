@@ -1,6 +1,7 @@
 package de.raphicraft.grenzzeichen.block.entity;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.BlockEntityType;
 import de.raphicraft.grenzzeichen.block.settings.Br146Layout;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
@@ -41,7 +42,11 @@ public class FuehrerstandBr146Entity extends FuehrerstandEntity {
     }
 
     public FuehrerstandBr146Entity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.FUEHRERSTAND_BR_146_ENTITY, pos, state);
+        this(ModBlockEntities.FUEHRERSTAND_BR_146_ENTITY, pos, state);
+    }
+
+    protected FuehrerstandBr146Entity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     public void setControlAnimation(boolean accelerating, boolean braking) {

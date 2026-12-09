@@ -15,6 +15,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 
 import static net.minecraft.block.Blocks.REDSTONE_LAMP;
@@ -118,10 +119,16 @@ public static final Block WEICHENSIGNAL = registerWithItem("weichensignal", new 
             AbstractBlock.Settings.create().strength(1.5F, 6.0F)
                     .requiresTool().nonOpaque()));
 
+    public static final Block FUEHRERSTAND_BR_442 = registerWithItem("fuehrerstand_br_442", new FuehrerstandBr442(
+            AbstractBlock.Settings.create().strength(1.5F, 6.0F)
+                    .requiresTool().nonOpaque()));
+
     public static final Block BR_146_DRIVER_SEAT = registerWithItem("br_146_driver_seat", new Br146Seat(
             AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque()));
     public static final Block BR_146_SECOND_SEAT = registerWithItem("br_146_second_seat", new Br146Seat(
             AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque()));
+    public static final Block BR_442_DRIVER_SEAT = registerWithItem("br_442_driver_seat", new Br146Seat(
+            AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque(), DyeColor.LIGHT_GRAY));
 
     public static final Block WHITESTONE = registerWithItem("whitestone", new Block(
             AbstractBlock.Settings.create().strength(1.5F, 6.0F)

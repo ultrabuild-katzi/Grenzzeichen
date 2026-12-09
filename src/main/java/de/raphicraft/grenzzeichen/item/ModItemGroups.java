@@ -33,6 +33,8 @@ public class ModItemGroups {
                         entries.add(ModBlocks.FUEHRERSTAND_BR_146);
                         entries.add(ModBlocks.BR_146_DRIVER_SEAT);
                         entries.add(ModBlocks.BR_146_SECOND_SEAT);
+                        entries.add(ModBlocks.FUEHRERSTAND_BR_442);
+                        entries.add(ModBlocks.BR_442_DRIVER_SEAT);
                         entries.add(ModBlocks.DRUCKLUFTGERUEST);
                         entries.add(ModBlocks.DRUCKLUFTGERUEST2);
                         entries.add(ModBlocks.DRUCKLUFTGERUEST3);

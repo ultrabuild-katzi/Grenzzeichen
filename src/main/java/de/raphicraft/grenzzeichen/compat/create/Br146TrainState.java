@@ -6,9 +6,9 @@ import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 import de.raphicraft.grenzzeichen.Grenzzeichen;
-import de.raphicraft.grenzzeichen.block.ModBlocks;
 import de.raphicraft.grenzzeichen.block.entity.DoorPhase;
 import de.raphicraft.grenzzeichen.block.entity.Traction;
+import de.raphicraft.grenzzeichen.block.settings.Br146Layout;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -56,7 +56,7 @@ public final class Br146TrainState {
 
     /** Server side: called every tick for each cab on a carriage. */
     static void tick(MovementContext context, CarriageContraptionEntity entity) {
-        if (!context.state.isOf(ModBlocks.FUEHRERSTAND_BR_146) || entity.getCarriage() == null)
+        if (!Br146Layout.isCab(context.state) || entity.getCarriage() == null)
             return;
         Train train = entity.getCarriage().train;
         long now = context.world.getTime();

@@ -1,7 +1,6 @@
 package de.raphicraft.grenzzeichen.compat.create;
 
 import com.simibubi.create.content.contraptions.Contraption;
-import de.raphicraft.grenzzeichen.block.ModBlocks;
 import de.raphicraft.grenzzeichen.block.settings.Br146Layout;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -33,7 +32,7 @@ public final class Br146TrainSeats {
         if (info.nbt() == null) return;
         int mask = info.nbt().getInt(Br146Layout.SEATS);
         for (int kind = Br146Layout.DRIVER; kind <= Br146Layout.SECOND; kind <<= 1) {
-            if ((mask & kind) == 0) continue;
+            if ((mask & kind) == 0 || Br146Layout.seatBlock(info.state(), kind) == null) continue;
             Seat seat = new Seat(info.pos(), kind);
             BlockPos old = keys.get(seat);
             BlockPos key = BlockPos.ofFloored(seat.center(info));
@@ -52,7 +51,7 @@ public final class Br146TrainSeats {
     }
 
     public void syncAll(Contraption train) {
-        train.getBlocks().values().stream().filter(info -> info.state().isOf(ModBlocks.FUEHRERSTAND_BR_146))
+        train.getBlocks().values().stream().filter(info -> Br146Layout.isCab(info.state()))
                 .sorted(java.util.Comparator.comparing(StructureBlockInfo::pos)).forEach(info -> syncCab(train, info));
     }
 

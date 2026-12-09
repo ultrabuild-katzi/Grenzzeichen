@@ -2,7 +2,6 @@ package de.raphicraft.grenzzeichen.block.settings;
 
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.contraptions.ContraptionWorld;
-import de.raphicraft.grenzzeichen.block.ModBlocks;
 import de.raphicraft.grenzzeichen.block.entity.FuehrerstandBr146Entity;
 import de.raphicraft.grenzzeichen.compat.create.Br146WorldSeats;
 import net.minecraft.block.*;
@@ -37,7 +36,7 @@ public class FuehrerstandBr146 extends FUEHRERSTAND {
         // Moving cab geometry is tested explicitly in ContraptionHandlerClientMixin.
         if (world instanceof ContraptionWorld) return VoxelShapes.empty();
         if (context instanceof EntityShapeContext ctx && ctx.getEntity() instanceof PlayerEntity player
-                && !Br146Layout.cabTool(player.getMainHandStack())) return VoxelShapes.fullCube();
+                && !Br146Layout.cabTool(state, player.getMainHandStack())) return VoxelShapes.fullCube();
         return Br146Layout.desk(state, world.getBlockEntity(pos) instanceof FuehrerstandBr146Entity cab
                 ? cab.getModelOffset() : Vec3i.ZERO);
     }
@@ -49,8 +48,10 @@ public class FuehrerstandBr146 extends FUEHRERSTAND {
     @Override public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder loot) {
         List<ItemStack> drops = super.getDroppedStacks(state, loot);
         if (!drops.isEmpty() && loot.getOptional(LootContextParameters.BLOCK_ENTITY) instanceof FuehrerstandBr146Entity cab) {
-            if ((cab.getAttachedSeats() & Br146Layout.DRIVER) != 0) drops.add(new ItemStack(ModBlocks.BR_146_DRIVER_SEAT));
-            if ((cab.getAttachedSeats() & Br146Layout.SECOND) != 0) drops.add(new ItemStack(ModBlocks.BR_146_SECOND_SEAT));
+            for (int seat = Br146Layout.DRIVER; seat <= Br146Layout.SECOND; seat <<= 1) {
+                var block = Br146Layout.seatBlock(state, seat);
+                if (block != null && (cab.getAttachedSeats() & seat) != 0) drops.add(new ItemStack(block));
+            }
         }
         return drops;
     }
@@ -67,7 +68,7 @@ public class FuehrerstandBr146 extends FUEHRERSTAND {
             if (!client && !player.isSneaking()) Br146WorldSeats.sit(player, cab, targetSeat);
             return ActionResult.SUCCESS;
         }
-        int seat = Br146Layout.seatItem(stack);
+        int seat = Br146Layout.seatItem(cab.getCachedState(), stack);
         if (seat != 0) {
             if (!client && (cab.getAttachedSeats() & seat) == 0) {
                 cab.attach(seat);

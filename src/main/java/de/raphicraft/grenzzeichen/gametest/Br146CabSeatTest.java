@@ -6,12 +6,14 @@ import com.simibubi.create.content.trains.entity.CarriageContraption;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import de.raphicraft.grenzzeichen.block.ModBlocks;
 import de.raphicraft.grenzzeichen.block.entity.FuehrerstandBr146Entity;
+import de.raphicraft.grenzzeichen.block.entity.FuehrerstandBr442Entity;
 import de.raphicraft.grenzzeichen.block.settings.Br146Layout;
 import de.raphicraft.grenzzeichen.block.settings.FUEHRERSTAND;
 import de.raphicraft.grenzzeichen.block.settings.FuehrerstandBr146;
 import de.raphicraft.grenzzeichen.compat.create.Br146TrainSeats;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.player.PlayerEntity;
@@ -24,14 +26,24 @@ import net.minecraft.util.math.*;
 public class Br146CabSeatTest implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void mountedCabUsesNoExtraPositions(TestContext test) {
+        testMountedChair(test, ModBlocks.FUEHRERSTAND_BR_146, ModBlocks.BR_146_DRIVER_SEAT);
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void br442MountedChairUsesNativeSeat(TestContext test) {
+        testMountedChair(test, ModBlocks.FUEHRERSTAND_BR_442, ModBlocks.BR_442_DRIVER_SEAT);
+    }
+
+    private static void testMountedChair(TestContext test, Block cabBlock, Block chair) {
         var world = test.getWorld();
         var player = test.createMockSurvivalPlayer();
         BlockPos pos = BlockPos.ORIGIN;
-        var state = ModBlocks.FUEHRERSTAND_BR_146.getDefaultState().with(FUEHRERSTAND.FACING, Direction.NORTH);
+        var state = cabBlock.getDefaultState().with(FUEHRERSTAND.FACING, Direction.NORTH);
         var structure = new CarriageContraption(Direction.NORTH);
         structure.bounds = new Box(pos);
         structure.anchor = pos;
-        structure.getBlocks().put(pos, new StructureBlockInfo(pos, state, new FuehrerstandBr146Entity(pos, state).createNbtWithIdentifyingData()));
+        var cabEntity = ((FuehrerstandBr146)cabBlock).createBlockEntity(pos, state);
+        structure.getBlocks().put(pos, new StructureBlockInfo(pos, state, cabEntity.createNbtWithIdentifyingData()));
         var train = CarriageContraptionEntity.create(world, structure);
         BlockPos anchor = test.getAbsolutePos(new BlockPos(4, 2, 4));
         train.setPosition(anchor.getX(), anchor.getY(), anchor.getZ());
@@ -39,7 +51,7 @@ public class Br146CabSeatTest implements FabricGameTest {
         Vec3d front = train.applyRotation(Vec3d.of(Direction.NORTH.getVector()), 1);
         Vec3d desk = train.toGlobalVector(Vec3d.ofCenter(pos), 1);
         aim(player, desk.add(front.multiply(3)), desk);
-        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModBlocks.BR_146_DRIVER_SEAT));
+        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(chair));
         train.handlePlayerInteraction(player, pos, Direction.NORTH, Hand.MAIN_HAND);
         var cab = structure.getBlocks().get(pos);
         test.assertTrue(cab.nbt().getInt(Br146Layout.SEATS) == Br146Layout.DRIVER, "Seat must be stored on the moving cab");
@@ -57,15 +69,21 @@ public class Br146CabSeatTest implements FabricGameTest {
         aim(other, center.add(front.multiply(2)).add(0, .6, 0), center.add(0, .6, 0));
         train.handlePlayerInteraction(other, pos, Direction.NORTH, Hand.MAIN_HAND);
         test.assertFalse(other.hasVehicle(), "Create's occupied seat must reject a second rider");
-        aim(other, desk.add(front.multiply(3)), desk);
-        other.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModBlocks.BR_146_SECOND_SEAT));
-        train.handlePlayerInteraction(other, pos, Direction.NORTH, Hand.MAIN_HAND);
-        Vec3d second = train.toGlobalVector(Br146Layout.seatCenter(pos, state, Vec3i.ZERO, Br146Layout.SECOND), 1);
-        aim(other, second.add(front.multiply(2)).add(0, .6, 0), second.add(0, .6, 0));
-        other.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
-        train.handlePlayerInteraction(other, pos, Direction.NORTH, Hand.MAIN_HAND);
-        test.assertTrue(other.getVehicle() == train && !key.equals(structure.getSeatOf(other.getUuid())),
-                "Both players must ride the carriage simultaneously in distinct seats");
+        int transferSeat = Br146Layout.DRIVER;
+        var transferRider = player;
+        if (state.isOf(ModBlocks.FUEHRERSTAND_BR_146)) {
+            aim(other, desk.add(front.multiply(3)), desk);
+            other.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModBlocks.BR_146_SECOND_SEAT));
+            train.handlePlayerInteraction(other, pos, Direction.NORTH, Hand.MAIN_HAND);
+            Vec3d second = train.toGlobalVector(Br146Layout.seatCenter(pos, state, Vec3i.ZERO, Br146Layout.SECOND), 1);
+            aim(other, second.add(front.multiply(2)).add(0, .6, 0), second.add(0, .6, 0));
+            other.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            train.handlePlayerInteraction(other, pos, Direction.NORTH, Hand.MAIN_HAND);
+            test.assertTrue(other.getVehicle() == train && !key.equals(structure.getSeatOf(other.getUuid())),
+                    "Both players must ride the carriage simultaneously in distinct seats");
+            transferSeat = Br146Layout.SECOND;
+            transferRider = other;
+        }
         var copy = new CarriageContraption(Direction.NORTH);
         copy.readNBT(world, structure.writeNBT(true), true);
         test.assertTrue(key.equals(copy.getSeatOf(player.getUuid())) && Br146TrainSeats.of(copy).at(key).cab().equals(pos),
@@ -74,23 +92,64 @@ public class Br146CabSeatTest implements FabricGameTest {
         assertRiderHeight(test, player, center.y);
         test.assertTrue(Math.abs(player.getX() - (center.x + .75)) < 1e-6 && Math.abs(player.getZ() - center.z) < 1e-6,
                 "The seat must follow the carriage at the visual cushion position");
-        player.stopRiding();
-        test.assertTrue(structure.getSeatOf(player.getUuid()) == null, "Dismount must release the native seat");
+        if (transferRider != player) {
+            player.stopRiding();
+            test.assertTrue(structure.getSeatOf(player.getUuid()) == null, "Dismount must release the native seat");
+        }
         world.setBlockState(anchor, state);
-        ((FuehrerstandBr146Entity)world.getBlockEntity(anchor)).attach(Br146Layout.SECOND);
+        ((FuehrerstandBr146Entity)world.getBlockEntity(anchor)).attach(transferSeat);
         structure.addPassengersToWorld(world, new StructureTransform(anchor, 0, 0, 0), train.getPassengerList());
-        test.assertTrue(other.getVehicle() != null && other.getVehicle().getType() == AllEntityTypes.SEAT.get(),
+        test.assertTrue(transferRider.getVehicle() != null && transferRider.getVehicle().getType() == AllEntityTypes.SEAT.get(),
                 "Disassembly must transfer the occupied attachment back to a stationary Create seat");
-        var oldMount = other.getVehicle();
+        var oldMount = transferRider.getVehicle();
         structure.anchor = anchor;
         structure.removeBlocksFromWorld(world, BlockPos.ORIGIN);
         structure.onEntityInitialize(world, train);
-        test.assertTrue(other.getVehicle() == train &&
-                        Br146TrainSeats.of(structure).at(structure.getSeatOf(other.getUuid())).kind() == Br146Layout.SECOND,
+        test.assertTrue(transferRider.getVehicle() == train &&
+                        Br146TrainSeats.of(structure).at(structure.getSeatOf(transferRider.getUuid())).kind() == transferSeat,
                 "Assembly must transfer the same rider back to the same carriage seat");
-        other.stopRiding();
+        transferRider.stopRiding();
         oldMount.tick();
         train.discard();
+        test.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void br442ChairFitsTheCenterFootwell(TestContext test) {
+        var player = test.createMockSurvivalPlayer();
+        var world = test.getWorld();
+        var pos = test.getAbsolutePos(new BlockPos(4, 2, 4));
+        for (Direction facing : Direction.Type.HORIZONTAL) {
+            var state = ModBlocks.FUEHRERSTAND_BR_442.getDefaultState().with(FUEHRERSTAND.FACING, facing);
+            world.setBlockState(pos, state);
+            var cab = (FuehrerstandBr442Entity)world.getBlockEntity(pos);
+            var stack = new ItemStack(ModBlocks.BR_442_DRIVER_SEAT, 2);
+            test.assertTrue(cab.getAttachedSeats() == 0 && Br146Layout.seatItem(state, new ItemStack(ModBlocks.BR_146_DRIVER_SEAT)) == 0
+                            && Br146Layout.seatItem(ModBlocks.FUEHRERSTAND_BR_146.getDefaultState(), stack) == 0,
+                    "Attachments must be optional and specific to the cab");
+            player.setStackInHand(Hand.MAIN_HAND, stack);
+            for (int i = 0; i < 2; i++) FuehrerstandBr146.useCab(cab, player, Hand.MAIN_HAND, 0, facing);
+            var saved = new FuehrerstandBr442Entity(pos, state);
+            saved.readNbt(cab.createNbt());
+            test.assertTrue(stack.getCount() == 1 && saved.getAttachedSeats() == Br146Layout.DRIVER,
+                    "Exactly one driver chair is consumed and persisted");
+            var forward = Vec3d.of(facing.getVector());
+            var center = Vec3d.ofBottomCenter(pos).add(forward.multiply(.75));
+            var hit = Br146Layout.trace(pos, state, Vec3i.ZERO, saved.getAttachedSeats(),
+                    center.add(forward.multiply(2)).add(0, .6, 0), center.add(0, .6, 0));
+            test.assertTrue(hit != null && hit.seat() == Br146Layout.DRIVER, "Centered driver chair must be clickable");
+            player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            FuehrerstandBr146.useCab(cab, player, Hand.MAIN_HAND, hit.seat(), facing);
+            var mount = player.getVehicle();
+            test.assertTrue(mount != null && mount.getType() == AllEntityTypes.SEAT.get(), "Chair uses a native Create mount");
+            cab.moveModel(Direction.NORTH, 1);
+            mount.tick();
+            var expected = center.add(forward.multiply(1 / 16.)).add(0, Br146Layout.RIDING_HEIGHT - mount.getMountedHeightOffset(), 0);
+            test.assertTrue(mount.getPos().squaredDistanceTo(expected) < 1e-8, "Sitting position follows the centered, shifted chair");
+            player.stopRiding();
+            mount.tick();
+            world.removeBlock(pos, false);
+        }
         test.complete();
     }
 

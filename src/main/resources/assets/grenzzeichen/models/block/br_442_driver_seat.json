@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "grenzzeichen:block/br_442_seat_fabric",
+    "cloth": "grenzzeichen:block/br_442_seat_fabric",
+    "rubber": "minecraft:block/black_concrete",
+    "steel": "minecraft:block/gray_concrete"
+  },
+  "elements": [
+    { "name":"floor plate", "from":[3,0,3], "to":[13,0.75,13], "faces":{"up":{"texture":"#steel"},"down":{"texture":"#steel"},"north":{"texture":"#steel"},"south":{"texture":"#steel"},"east":{"texture":"#steel"},"west":{"texture":"#steel"}} },
+    { "name":"pedestal", "from":[5,0.75,5], "to":[11,4,11], "faces":{"up":{"texture":"#rubber"},"north":{"texture":"#rubber"},"south":{"texture":"#rubber"},"east":{"texture":"#rubber"},"west":{"texture":"#rubber"}} },
+    { "name":"suspension bellows", "from":[3,4,3], "to":[13,9,13], "faces":{"up":{"texture":"#rubber"},"down":{"texture":"#rubber"},"north":{"texture":"#rubber"},"south":{"texture":"#rubber"},"east":{"texture":"#rubber"},"west":{"texture":"#rubber"}} },
+    { "from":[2.5,4.2,2.5], "to":[13.5,5.6,13.5], "faces":{"up":{"texture":"#rubber"},"down":{"texture":"#rubber"},"north":{"texture":"#rubber"},"south":{"texture":"#rubber"},"east":{"texture":"#rubber"},"west":{"texture":"#rubber"}} },
+    { "from":[2.5,6.6,2.5], "to":[13.5,8,13.5], "faces":{"up":{"texture":"#rubber"},"down":{"texture":"#rubber"},"north":{"texture":"#rubber"},"south":{"texture":"#rubber"},"east":{"texture":"#rubber"},"west":{"texture":"#rubber"}} },
+    { "name":"cushion", "from":[2,9,2], "to":[14,12,14], "faces":{"up":{"texture":"#cloth"},"down":{"texture":"#cloth"},"north":{"texture":"#cloth"},"south":{"texture":"#cloth"},"east":{"texture":"#cloth"},"west":{"texture":"#cloth"}} },
+    { "name":"backrest", "from":[2.6,12,11], "to":[13.4,23.5,14], "faces":{"up":{"texture":"#cloth"},"down":{"texture":"#cloth"},"north":{"uv":[1,1,12,13],"texture":"#cloth"},"south":{"uv":[1,1,12,13],"texture":"#cloth"},"east":{"uv":[0,0,3,12],"texture":"#cloth"},"west":{"uv":[0,0,3,12],"texture":"#cloth"}} },
+    { "name":"upper back", "from":[3.5,23.5,11.5], "to":[12.5,30,14.5], "faces":{"up":{"texture":"#cloth"},"down":{"texture":"#cloth"},"north":{"uv":[2,2,11,8.5],"texture":"#cloth"},"south":{"uv":[2,2,11,8.5],"texture":"#cloth"},"east":{"uv":[0,0,3,6.5],"texture":"#cloth"},"west":{"uv":[0,0,3,6.5],"texture":"#cloth"}} },
+    { "name":"left hinge", "from":[1.25,10,10], "to":[2.75,15,13], "faces":{"up":{"texture":"#steel"},"down":{"texture":"#steel"},"north":{"texture":"#steel"},"south":{"texture":"#steel"},"east":{"texture":"#steel"},"west":{"texture":"#steel"}} },
+    { "name":"right hinge", "from":[13.25,10,10], "to":[14.75,15,13], "faces":{"up":{"texture":"#steel"},"down":{"texture":"#steel"},"north":{"texture":"#steel"},"south":{"texture":"#steel"},"east":{"texture":"#steel"},"west":{"texture":"#steel"}} },
+    { "name":"left padded armrest", "from":[1,15,3.5], "to":[3,16.75,13.25], "faces":{"up":{"texture":"#cloth"},"down":{"texture":"#cloth"},"north":{"uv":[0,0,2,1.75],"texture":"#cloth"},"south":{"uv":[0,0,2,1.75],"texture":"#cloth"},"east":{"uv":[1,1,10.75,2.75],"texture":"#cloth"},"west":{"uv":[1,1,10.75,2.75],"texture":"#cloth"}} },
+    { "name":"right padded armrest", "from":[13,15,3.5], "to":[15,16.75,13.25], "faces":{"up":{"texture":"#cloth"},"down":{"texture":"#cloth"},"north":{"uv":[0,0,2,1.75],"texture":"#cloth"},"south":{"uv":[0,0,2,1.75],"texture":"#cloth"},"east":{"uv":[1,1,10.75,2.75],"texture":"#cloth"},"west":{"uv":[1,1,10.75,2.75],"texture":"#cloth"}} }
+  ]
+}
