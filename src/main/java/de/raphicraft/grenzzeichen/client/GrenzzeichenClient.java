@@ -31,8 +31,10 @@ public class GrenzzeichenClient implements ClientModInitializer {
         BlockEntityRendererFactories.register(ModBlockEntities.HAUPTSIGNALBLOCKENTITY, HauptsignalblockRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.VORSIGNALENTITY, VorsignalRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.FUEHRERSTAND_ENTITY, FuehrerstandRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.FUEHRERSTAND_BR_143_ENTITY, FuehrerstandRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.FUEHRERSTAND_BR_146_ENTITY, FuehrerstandRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.FUEHRERSTAND_BR_442_ENTITY, FuehrerstandRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.REGIONAL_CAB_ENTITY, FuehrerstandRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.ROTATED_SIGNAL, RotatedSignalBlockRenderer::new);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

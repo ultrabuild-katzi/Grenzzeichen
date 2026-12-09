@@ -30,11 +30,18 @@ public class ModItemGroups {
                         entries.add(ModBlocks.GRAY_IRON_BLOCK);
                         entries.add(ModBlocks.FAHRDIENSTLEITERKASTEN);
                         entries.add(ModBlocks.FUEHRERSTAND);
+                        entries.add(ModBlocks.FUEHRERSTAND_BR_143);
+                        entries.add(ModBlocks.BR_143_DRIVER_SEAT);
+                        entries.add(ModBlocks.BR_143_SECOND_SEAT);
                         entries.add(ModBlocks.FUEHRERSTAND_BR_146);
                         entries.add(ModBlocks.BR_146_DRIVER_SEAT);
                         entries.add(ModBlocks.BR_146_SECOND_SEAT);
                         entries.add(ModBlocks.FUEHRERSTAND_BR_442);
                         entries.add(ModBlocks.BR_442_DRIVER_SEAT);
+                        for (var cab : ModBlocks.SERIES_CABS) {
+                            entries.add(cab);
+                            entries.add(cab.driverSeat);
+                        }
                         entries.add(ModBlocks.DRUCKLUFTGERUEST);
                         entries.add(ModBlocks.DRUCKLUFTGERUEST2);
                         entries.add(ModBlocks.DRUCKLUFTGERUEST3);

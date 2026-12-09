@@ -6,6 +6,7 @@ import de.raphicraft.grenzzeichen.block.custom.hauptsignalblock;
 import de.raphicraft.grenzzeichen.block.custom.hauptsignalbruecke;
 import de.raphicraft.grenzzeichen.block.custom.vorsignal;
 import de.raphicraft.grenzzeichen.block.settings.*;
+import de.raphicraft.grenzzeichen.item.custom.FuehrerstandBlockItem;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -111,24 +112,54 @@ public static final Block WEICHENSIGNAL = registerWithItem("weichensignal", new 
             AbstractBlock.Settings.create().strength(1.5F, 6.0F)
                     .requiresTool().nonOpaque()));
 
-    public static final Block FUEHRERSTAND = registerWithItem("fuehrerstand", new FUEHRERSTAND(
+    public static final Block FUEHRERSTAND = registerWithCabItem("fuehrerstand", new FUEHRERSTAND(
             AbstractBlock.Settings.create().strength(1.5F, 6.0F)
-                    .requiresTool().nonOpaque()));
+                    .requiresTool().nonOpaque()), "geo/fuehrerstand.geo.json", "textures/block/fuehrerstand.png");
 
-    public static final Block FUEHRERSTAND_BR_146 = registerWithItem("fuehrerstand_br_146", new FuehrerstandBr146(
-            AbstractBlock.Settings.create().strength(1.5F, 6.0F)
-                    .requiresTool().nonOpaque()));
+    public static final Block FUEHRERSTAND_BR_143 = registerWithCabItem("fuehrerstand_br_143", new FuehrerstandBr143(
+            AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque()),
+            "geo/fuehrerstand_br_143.geo.json", "textures/block/fuehrerstand_br_143.png");
 
-    public static final Block FUEHRERSTAND_BR_442 = registerWithItem("fuehrerstand_br_442", new FuehrerstandBr442(
+    public static final Block FUEHRERSTAND_BR_146 = registerWithCabItem("fuehrerstand_br_146", new FuehrerstandBr146(
             AbstractBlock.Settings.create().strength(1.5F, 6.0F)
-                    .requiresTool().nonOpaque()));
+                    .requiresTool().nonOpaque()),
+            "geo/fuehrerstand_br_146_2.geo.json", "textures/block/fuehrerstand_br_146_2.png");
+
+    public static final Block FUEHRERSTAND_BR_442 = registerWithCabItem("fuehrerstand_br_442", new FuehrerstandBr442(
+            AbstractBlock.Settings.create().strength(1.5F, 6.0F)
+                    .requiresTool().nonOpaque()),
+            "geo/fuehrerstand_br_442.geo.json", "textures/block/fuehrerstand_br_442.png");
 
     public static final Block BR_146_DRIVER_SEAT = registerWithItem("br_146_driver_seat", new Br146Seat(
             AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque()));
     public static final Block BR_146_SECOND_SEAT = registerWithItem("br_146_second_seat", new Br146Seat(
             AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque()));
+    public static final Block BR_143_DRIVER_SEAT = registerWithItem("br_143_driver_seat", new Br146Seat(
+            AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque()));
+    public static final Block BR_143_SECOND_SEAT = registerWithItem("br_143_second_seat", new Br146Seat(
+            AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque(), DyeColor.LIGHT_GRAY));
     public static final Block BR_442_DRIVER_SEAT = registerWithItem("br_442_driver_seat", new Br146Seat(
             AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque(), DyeColor.LIGHT_GRAY));
+
+    public static final Block BR_403_DRIVER_SEAT = registerWithItem("br_403_driver_seat", new Br146Seat(cabSettings()));
+    public static final Block BR_440_DRIVER_SEAT = registerWithItem("br_440_driver_seat", new Br146Seat(cabSettings(), DyeColor.BLACK));
+    public static final Block BR_642_DRIVER_SEAT = registerWithItem("br_642_driver_seat", new Br146Seat(cabSettings()));
+    public static final Block BR_766_DRIVER_SEAT = registerWithItem("br_766_driver_seat", new Br146Seat(cabSettings()));
+    public static final RegionalCab FUEHRERSTAND_BR_403 = regionalCab(RegionalCab.Series.BR_403, BR_403_DRIVER_SEAT);
+    public static final RegionalCab FUEHRERSTAND_BR_440 = regionalCab(RegionalCab.Series.BR_440, BR_440_DRIVER_SEAT);
+    public static final RegionalCab FUEHRERSTAND_BR_642 = regionalCab(RegionalCab.Series.BR_642, BR_642_DRIVER_SEAT);
+    public static final RegionalCab FUEHRERSTAND_BR_766 = regionalCab(RegionalCab.Series.BR_766, BR_766_DRIVER_SEAT);
+    public static final java.util.List<RegionalCab> SERIES_CABS = java.util.List.of(
+            FUEHRERSTAND_BR_403, FUEHRERSTAND_BR_440, FUEHRERSTAND_BR_642, FUEHRERSTAND_BR_766);
+
+    private static AbstractBlock.Settings cabSettings() {
+        return AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque();
+    }
+
+    private static RegionalCab regionalCab(RegionalCab.Series series, Block seat) {
+        return registerWithCabItem(series.id, new RegionalCab(cabSettings(), series, seat),
+                series.geometry.getPath(), series.texture.getPath());
+    }
 
     public static final Block WHITESTONE = registerWithItem("whitestone", new Block(
             AbstractBlock.Settings.create().strength(1.5F, 6.0F)
@@ -376,6 +407,14 @@ public static final Block WEICHENSIGNAL = registerWithItem("weichensignal", new 
     public static <T extends Block> T registerWithItem(String name, T block, Item.Settings settings) {
         T registered = register(name, block);
         Registry.register(Registries.ITEM, Grenzzeichen.MOD_ID(name), new BlockItem(registered, settings));
+        return registered;
+    }
+
+    /** Register every cab item with its own GeckoLib geometry and texture, rather than a placeholder icon. */
+    public static <T extends Block> T registerWithCabItem(String name, T block, String model, String texture) {
+        T registered = register(name, block);
+        Registry.register(Registries.ITEM, Grenzzeichen.MOD_ID(name),
+                new FuehrerstandBlockItem(registered, new Item.Settings(), model, texture));
         return registered;
     }
 

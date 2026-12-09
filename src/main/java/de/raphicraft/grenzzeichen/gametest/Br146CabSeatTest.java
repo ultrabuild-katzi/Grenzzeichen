@@ -34,6 +34,62 @@ public class Br146CabSeatTest implements FabricGameTest {
         testMountedChair(test, ModBlocks.FUEHRERSTAND_BR_442, ModBlocks.BR_442_DRIVER_SEAT);
     }
 
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void br143MountedChairUsesNativeSeat(TestContext test) {
+        testMountedChair(test, ModBlocks.FUEHRERSTAND_BR_143, ModBlocks.BR_143_DRIVER_SEAT);
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void singleSeatCabsOnlyAcceptOneCenteredDriver(TestContext test) {
+        for (var block : new Block[]{ModBlocks.FUEHRERSTAND_BR_403, ModBlocks.FUEHRERSTAND_BR_440,
+                ModBlocks.FUEHRERSTAND_BR_442, ModBlocks.FUEHRERSTAND_BR_642, ModBlocks.FUEHRERSTAND_BR_766}) {
+            for (var facing : Direction.Type.HORIZONTAL) {
+                var state = block.getDefaultState().with(FUEHRERSTAND.FACING, facing);
+                var pos = test.getAbsolutePos(new BlockPos(4, 2, 4));
+                var cab = (FuehrerstandBr146Entity)((FuehrerstandBr146)block).createBlockEntity(pos, state);
+                var offset = new Vec3i(3, 1, -2);
+                cab.setModelOffset(offset.getX(), offset.getY(), offset.getZ());
+                cab.attach(Br146Layout.DRIVER);
+                cab.attach(Br146Layout.SECOND);
+                var nbt = cab.createNbt();
+                nbt.putInt(Br146Layout.SEATS, 3);
+                cab.readNbt(nbt);
+                test.assertTrue(cab.getAttachedSeats() == Br146Layout.DRIVER && Br146Layout.seatBlock(state, Br146Layout.SECOND) == null,
+                        block + " must never acquire a second chair");
+                var middle = Vec3d.ofBottomCenter(pos).add(Br146Layout.modelOffset(state, offset));
+                var cushion = Br146Layout.seatCenter(pos, state, offset, Br146Layout.DRIVER);
+                var side = Vec3d.of(facing.rotateYClockwise().getVector());
+                test.assertTrue(cushion.subtract(middle).dotProduct(side) == 0, block + " must be centered at every rotation");
+                var hit = Br146Layout.trace(pos, state, offset, cab.getAttachedSeats(), cushion.add(0, 3, 0), cushion);
+                test.assertTrue(hit != null && hit.seat() == Br146Layout.DRIVER, block + " footwell must not intercept clicks on the cushion");
+            }
+        }
+        test.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void br143ChairsAlignWithSeparateDesks(TestContext test) {
+        var pos = new BlockPos(2, 1, 3);
+        var offset = new Vec3i(2, 3, -1);
+        for (var facing : Direction.Type.HORIZONTAL) {
+            var state = ModBlocks.FUEHRERSTAND_BR_143.getDefaultState().with(FUEHRERSTAND.FACING, facing);
+            var front = Vec3d.of(facing.getVector());
+            var side = Vec3d.of(facing.rotateYClockwise().getVector());
+            var middle = Vec3d.ofBottomCenter(pos).add(Br146Layout.modelOffset(state, offset)).add(front.multiply(14 / 16.));
+            for (var kind : new int[]{Br146Layout.DRIVER, Br146Layout.SECOND}) {
+                var cushion = middle.add(side.multiply((kind == Br146Layout.DRIVER ? -7 : 18) / 16.));
+                test.assertTrue(cushion.equals(Br146Layout.seatCenter(pos, state, offset, kind)), "Chair must match its workstation");
+                var eye = cushion.add(0, .6, 0);
+                var hit = Br146Layout.trace(pos, state, offset, 3, eye.add(front.multiply(2)), eye);
+                test.assertTrue(hit != null && hit.seat() == kind, "The visible chair must select its own rider slot");
+            }
+            var eye = middle.add(0, .6, 0);
+            test.assertTrue(Br146Layout.trace(pos, state, offset, 3, eye.add(front.multiply(2)), eye) == null,
+                    "There must not be a chair or interaction in the aisle");
+        }
+        test.complete();
+    }
+
     private static void testMountedChair(TestContext test, Block cabBlock, Block chair) {
         var world = test.getWorld();
         var player = test.createMockSurvivalPlayer();
@@ -71,9 +127,10 @@ public class Br146CabSeatTest implements FabricGameTest {
         test.assertFalse(other.hasVehicle(), "Create's occupied seat must reject a second rider");
         int transferSeat = Br146Layout.DRIVER;
         var transferRider = player;
-        if (state.isOf(ModBlocks.FUEHRERSTAND_BR_146)) {
+        var secondChair = Br146Layout.seatBlock(state, Br146Layout.SECOND);
+        if (secondChair != null) {
             aim(other, desk.add(front.multiply(3)), desk);
-            other.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModBlocks.BR_146_SECOND_SEAT));
+            other.setStackInHand(Hand.MAIN_HAND, new ItemStack(secondChair));
             train.handlePlayerInteraction(other, pos, Direction.NORTH, Hand.MAIN_HAND);
             Vec3d second = train.toGlobalVector(Br146Layout.seatCenter(pos, state, Vec3i.ZERO, Br146Layout.SECOND), 1);
             aim(other, second.add(front.multiply(2)).add(0, .6, 0), second.add(0, .6, 0));

@@ -1,0 +1,4 @@
+{
+  "parent": "grenzzeichen:block/br_146_second_seat",
+  "textures": { "cloth": "grenzzeichen:block/br_442_seat_fabric" }
+}

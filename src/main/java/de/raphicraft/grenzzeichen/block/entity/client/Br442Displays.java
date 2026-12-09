@@ -46,7 +46,7 @@ final class Br442Displays {
         matrices.pop();
     }
 
-    private static Br442Screens.State state(FuehrerstandBr146Entity cab, long now) {
+    static Br442Screens.State state(FuehrerstandBr146Entity cab, long now) {
         var world = MinecraftClient.getInstance().world;
         long time = world == null ? 4000 - 6000 : world.getTimeOfDay();
         long clockTicks = Math.floorMod(time + 6000, 24000);
@@ -82,7 +82,7 @@ final class Br442Displays {
         stack.scale((float) (-width / (16 * Br442Screens.WIDTH)), (float) (-height / (16 * canvasHeight)), 1);
     }
 
-    private record Canvas(MatrixStack matrices, VertexConsumerProvider buffers) implements Br442Screens.Canvas {
+    record Canvas(MatrixStack matrices, VertexConsumerProvider buffers) implements Br442Screens.Canvas {
         @Override
         public void quad(double x1, double y1, double x2, double y2, double x3, double y3, double x4, double y4,
                          int color) {

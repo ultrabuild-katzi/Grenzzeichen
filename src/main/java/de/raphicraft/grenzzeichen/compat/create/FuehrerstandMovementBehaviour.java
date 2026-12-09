@@ -8,10 +8,10 @@ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 import de.raphicraft.grenzzeichen.block.entity.DoorPhase;
 import de.raphicraft.grenzzeichen.block.entity.FuehrerstandBr146Entity;
+import de.raphicraft.grenzzeichen.block.entity.FuehrerstandEntity;
 import de.raphicraft.grenzzeichen.block.entity.Traction;
 import de.raphicraft.grenzzeichen.block.settings.FUEHRERSTAND;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.structure.StructureTemplate.StructureBlockInfo;
 import net.minecraft.util.math.Direction;
 
 public class FuehrerstandMovementBehaviour extends ControlsMovementBehaviour {
@@ -25,27 +25,21 @@ public class FuehrerstandMovementBehaviour extends ControlsMovementBehaviour {
 
     @Override
     public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld, ContraptionMatrices matrices, VertexConsumerProvider buffer) {
-        if (!(renderWorld.getBlockEntity(context.localPos) instanceof FuehrerstandBr146Entity cab))
+        if (!(renderWorld.getBlockEntity(context.localPos) instanceof FuehrerstandEntity instruments))
             return;
-        if (!(context.contraption.entity instanceof CarriageContraptionEntity train)) {
-            cab.setControlAnimation(false, false);
-            cab.setDoorPhase(DoorPhase.CLOSED);
-            cab.setTraction(Traction.IDLE);
-            return;
+        var train = context.contraption.entity instanceof CarriageContraptionEntity c ? c : null;
+        var reading = train == null ? null : Br146TrainState.clientReading(train);
+        if (reading == null) {
+            instruments.clearTrainData();
+        } else {
+            Direction orientation = train.getInitialOrientation().rotateYCounterclockwise();
+            boolean inverted = context.state.get(FUEHRERSTAND.FACING) != orientation;
+            reading.applyMotion(instruments, inverted);
         }
-        cab.setDoorPhase(Br146TrainState.clientDoors(train));
-        cab.setTraction(Br146TrainState.clientTraction(train));
-
-        StructureBlockInfo info = context.contraption.getBlocks().get(context.localPos);
-        if (info == null || !info.state().contains(FUEHRERSTAND.FACING)) {
-            cab.setControlAnimation(false, false);
-            return;
-        }
-        Direction orientation = train.getInitialOrientation().rotateYCounterclockwise();
-        boolean inverted = !info.state().get(FUEHRERSTAND.FACING).equals(orientation);
-        boolean backwards = train.movingBackwards ^ inverted;
-        cab.setTrainData(train.getPos().distanceTo(train.getPrevPositionVec()) * 72, backwards);
-        if (ControlsHandler.getContraption() != train || !context.localPos.equals(ControlsHandler.getControlsPos())) {
+        if (!(instruments instanceof FuehrerstandBr146Entity cab)) return;
+        cab.setDoorPhase(reading == null ? DoorPhase.CLOSED : reading.doors());
+        cab.setTraction(reading == null ? Traction.IDLE : reading.traction());
+        if (train == null || ControlsHandler.getContraption() != train || !context.localPos.equals(ControlsHandler.getControlsPos())) {
             cab.setControlAnimation(false, false);
             return;
         }

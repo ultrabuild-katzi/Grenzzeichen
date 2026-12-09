@@ -20,8 +20,10 @@ public class ModBlockEntities {
     public static BlockEntityType<HauptsignalblockEntity> HAUPTSIGNALBLOCKENTITY;
     public static BlockEntityType<VorsignalEntity> VORSIGNALENTITY;
     public static BlockEntityType<FuehrerstandEntity> FUEHRERSTAND_ENTITY;
+    public static BlockEntityType<FuehrerstandBr143Entity> FUEHRERSTAND_BR_143_ENTITY;
     public static BlockEntityType<FuehrerstandBr146Entity> FUEHRERSTAND_BR_146_ENTITY;
     public static BlockEntityType<FuehrerstandBr442Entity> FUEHRERSTAND_BR_442_ENTITY;
+    public static BlockEntityType<RegionalCabEntity> REGIONAL_CAB_ENTITY;
     public static BlockEntityType<hauptsignalbrueckeEntity> FREEZERENTITY;
     public static BlockEntityType<RotatedSignalBlockEntity> ROTATED_SIGNAL;
 
@@ -53,6 +55,9 @@ public class ModBlockEntities {
                 new Identifier(Grenzzeichen.MOD_ID, "fuehrerstand_entity"),
                 FabricBlockEntityTypeBuilder.create(FuehrerstandEntity::new, ModBlocks.FUEHRERSTAND).build());
 
+        FUEHRERSTAND_BR_143_ENTITY = register("fuehrerstand_br_143_entity",
+                FabricBlockEntityTypeBuilder.create(FuehrerstandBr143Entity::new, ModBlocks.FUEHRERSTAND_BR_143).build());
+
         FUEHRERSTAND_BR_146_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
                 new Identifier(Grenzzeichen.MOD_ID, "fuehrerstand_br_146_entity"),
                 FabricBlockEntityTypeBuilder.create(FuehrerstandBr146Entity::new, ModBlocks.FUEHRERSTAND_BR_146).build());
@@ -60,6 +65,8 @@ public class ModBlockEntities {
         FUEHRERSTAND_BR_442_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
                 new Identifier(Grenzzeichen.MOD_ID, "fuehrerstand_br_442_entity"),
                 FabricBlockEntityTypeBuilder.create(FuehrerstandBr442Entity::new, ModBlocks.FUEHRERSTAND_BR_442).build());
+        REGIONAL_CAB_ENTITY = register("regional_cab_entity", FabricBlockEntityTypeBuilder.create(RegionalCabEntity::new,
+                ModBlocks.SERIES_CABS.toArray(Block[]::new)).build());
 
         FREEZERENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
                 new Identifier(Grenzzeichen.MOD_ID, "freezerentity"),

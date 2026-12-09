@@ -21,13 +21,17 @@ public final class Br146Layout {
 
     /** Cabs that share the BR 146 train controls, model offsets and click handling. */
     public static boolean isCab(BlockState state) {
-        return state.isOf(ModBlocks.FUEHRERSTAND_BR_146) || state.isOf(ModBlocks.FUEHRERSTAND_BR_442);
+        return state.getBlock() instanceof FuehrerstandBr146;
     }
 
     @Nullable
     public static Block seatBlock(BlockState state, int seat) {
+        if (state.getBlock() instanceof RegionalCab cab)
+            return seat == DRIVER ? cab.driverSeat : null;
         if (state.isOf(ModBlocks.FUEHRERSTAND_BR_442))
             return seat == DRIVER ? ModBlocks.BR_442_DRIVER_SEAT : null;
+        if (state.isOf(ModBlocks.FUEHRERSTAND_BR_143))
+            return seat == DRIVER ? ModBlocks.BR_143_DRIVER_SEAT : seat == SECOND ? ModBlocks.BR_143_SECOND_SEAT : null;
         if (state.isOf(ModBlocks.FUEHRERSTAND_BR_146))
             return seat == DRIVER ? ModBlocks.BR_146_DRIVER_SEAT : seat == SECOND ? ModBlocks.BR_146_SECOND_SEAT : null;
         return null;
@@ -38,6 +42,11 @@ public final class Br146Layout {
         for (int kind = DRIVER; kind <= SECOND; kind <<= 1)
             if (item.getBlock() == seatBlock(state, kind)) return kind;
         return 0;
+    }
+
+    public static int supportedSeats(BlockState state) {
+        return (seatBlock(state, DRIVER) == null ? 0 : DRIVER)
+                | (seatBlock(state, SECOND) == null ? 0 : SECOND);
     }
 
     public static boolean cabTool(ItemStack stack) {
@@ -53,12 +62,17 @@ public final class Br146Layout {
         return nbt == null ? Vec3i.ZERO : new Vec3i(nbt.getInt("ModelOffsetX"), nbt.getInt("ModelOffsetY"), nbt.getInt("ModelOffsetZ"));
     }
 
-    // The BR 442 has one central footwell; the BR 146 has one on either side of its pillar.
     public static double seatX(BlockState state, int seat) {
-        return state.isOf(ModBlocks.FUEHRERSTAND_BR_442) ? 0 : (seat == DRIVER ? -10.25 : 10.25) / 16;
+        if (state.getBlock() instanceof RegionalCab || state.isOf(ModBlocks.FUEHRERSTAND_BR_442)) return 0;
+        // The 143 has an asymmetric desk: align with the speedometer and the separate left table.
+        if (state.isOf(ModBlocks.FUEHRERSTAND_BR_143)) return (seat == DRIVER ? -7 : 18) / 16.;
+        return (seat == DRIVER ? -10.25 : 10.25) / 16;
     }
     public static double seatZ(BlockState state) {
-        return (state.isOf(ModBlocks.FUEHRERSTAND_BR_442) ? -12 : -21) / 16.;
+        if (state.getBlock() instanceof RegionalCab cab) return cab.series.seatZ;
+        if (state.isOf(ModBlocks.FUEHRERSTAND_BR_442)) return -12 / 16.;
+        if (state.isOf(ModBlocks.FUEHRERSTAND_BR_143)) return -14 / 16.;
+        return -21 / 16.;
     }
 
     public static Vec3d modelOffset(BlockState state, Vec3i offset) {
@@ -74,10 +88,23 @@ public final class Br146Layout {
     }
 
     public static VoxelShape desk(BlockState state, Vec3i offset) {
-        boolean alongZ = state.get(FUEHRERSTAND.FACING).getAxis() == Direction.Axis.Z;
         Vec3d delta = modelOffset(state, offset);
+        if (state.getBlock() instanceof RegionalCab)
+            // The console wings wrap around the chair; the empty centre isn't a desk hit.
+            return net.minecraft.util.shape.VoxelShapes.union(deskPart(state, -24, -8, -15, 11),
+                    deskPart(state, -8, 8, -6, 11), deskPart(state, 8, 24, -15, 11)).offset(delta.x, delta.y, delta.z);
+        if (state.isOf(ModBlocks.FUEHRERSTAND_BR_143))
+            return deskPart(state, -24, 24, -10, 9).offset(delta.x, delta.y, delta.z);
+        boolean alongZ = state.get(FUEHRERSTAND.FACING).getAxis() == Direction.Axis.Z;
         return Block.createCuboidShape(alongZ ? -16 : 0, 0, alongZ ? 0 : -16,
                 alongZ ? 32 : 16, 16, alongZ ? 16 : 32).offset(delta.x, delta.y, delta.z);
+    }
+
+    private static VoxelShape deskPart(BlockState state, int x0, int x1, int z0, int z1) {
+        Vec3i a = FuehrerstandBr146.offsetToWorld(state, x0, z0);
+        Vec3i b = FuehrerstandBr146.offsetToWorld(state, x1, z1);
+        return Block.createCuboidShape(8 + Math.min(a.getX(), b.getX()), 0, 8 + Math.min(a.getZ(), b.getZ()),
+                8 + Math.max(a.getX(), b.getX()), 22, 8 + Math.max(a.getZ(), b.getZ()));
     }
 
     public record Hit(int seat, BlockHitResult result) {}

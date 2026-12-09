@@ -17,6 +17,25 @@ import software.bernie.geckolib.core.object.PlayState;
 
 public class FuehrerstandEntity extends BlockEntity implements GeoBlockEntity {
     private final AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
+    private boolean trainDataAvailable;
+    private double speedKmh;
+    private boolean backwards;
+
+    public void setTrainData(double speedKmh, boolean backwards) {
+        this.trainDataAvailable = true;
+        this.speedKmh = speedKmh;
+        this.backwards = backwards;
+    }
+
+    public void clearTrainData() {
+        trainDataAvailable = false;
+        speedKmh = 0;
+        backwards = false;
+    }
+
+    public boolean hasTrainData() { return trainDataAvailable; }
+    public double getSpeedKmh() { return speedKmh; }
+    public boolean isBackwards() { return backwards; }
 
     public FuehrerstandEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.FUEHRERSTAND_ENTITY, pos, state);

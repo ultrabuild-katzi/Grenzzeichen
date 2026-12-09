@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "grenzzeichen:block/fuehrerstand", "y": 0 },
+    "facing=east": { "model": "grenzzeichen:block/fuehrerstand", "y": 90 },
+    "facing=south": { "model": "grenzzeichen:block/fuehrerstand", "y": 180 },
+    "facing=west": { "model": "grenzzeichen:block/fuehrerstand", "y": 270 }
+  }
+}

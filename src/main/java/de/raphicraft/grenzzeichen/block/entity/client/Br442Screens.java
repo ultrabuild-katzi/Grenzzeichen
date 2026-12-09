@@ -179,9 +179,13 @@ final class Br442Screens {
     // ---------------------------------------------------------------- MFA (centre)
 
     static void mfa(Canvas c, State s) {
+        mfa(c, s, false);
+    }
+
+    static void mfa(Canvas c, State s, boolean kiloNewtonScale) {
         rect(c, 0, 0, WIDTH, HEIGHT, MFA_BACKGROUND);
         speedometer(c, s);
-        forceGauge(c, s);
+        forceGauge(c, s, kiloNewtonScale);
 
         border(c, HEIGHT, WHITE);
         vline(c, 22.6, 0, 183.2, LINE, WHITE);
@@ -200,16 +204,28 @@ final class Br442Screens {
         for (int i = 1; i < 10; i++)
             vline(c, i * 25.6, 183.2, HEIGHT, LINE, WHITE);
 
-        rect(c, 231.1, 126.6, 255.2, 144.6, SIFA);
-        centered(c, "Sifa", 242.8, 135.8, 0.8f, INK);
-        rect(c, 231.1, 145.5, 255.2, 164, LIGHT);
-        if (s.doorLamp()) {
-            circle(c, 242.4, 155.2, 6.5, 1.4f, GREEN);
-            centered(c, "T", 242.6, 155.2, 1f, INK);
+        sifaCell(c, 231.1, 126.6, 1);
+        doorCell(c, s.doorLamp(), 231.1, 145.5, 1);
+        dbCell(c, 231.1, 164.4, 1);
+    }
+
+    static void sifaCell(Canvas c, double x, double y, float scale) {
+        rect(c, x, y, x+24.1*scale, y+18*scale, SIFA);
+        centered(c, "Sifa", x+11.7*scale, y+9.2*scale, .8f*scale, INK);
+    }
+
+    static void doorCell(Canvas c, boolean lit, double x, double y, float scale) {
+        rect(c, x, y, x+24.1*scale, y+18.5*scale, LIGHT);
+        if (lit) {
+            circle(c, x+11.3*scale, y+9.7*scale, 6.5*scale, 1.4f*scale, GREEN);
+            centered(c, "T", x+11.5*scale, y+9.7*scale, scale, INK);
         }
-        rect(c, 231.1, 164.4, 255.2, 182.6, LIGHT);
-        outline(c, 233.2, 166.8, 253, 182, 1.4f, RED);
-        bold(c, "DB", 243.1, 174.6, 1.05f, RED);
+    }
+
+    static void dbCell(Canvas c, double x, double y, float scale) {
+        rect(c, x, y, x+24.1*scale, y+18.2*scale, LIGHT);
+        outline(c, x+2.1*scale, y+2.4*scale, x+21.9*scale, y+17.6*scale, 1.4f*scale, RED);
+        bold(c, "DB", x+12*scale, y+10.2*scale, 1.05f*scale, RED);
     }
 
     private static void speedometer(Canvas c, State s) {
@@ -238,7 +254,7 @@ final class Br442Screens {
         return Math.toRadians(225 - 270 * kmh / 180);
     }
 
-    private static void forceGauge(Canvas c, State s) {
+    private static void forceGauge(Canvas c, State s, boolean kiloNewtonScale) {
         double cx = 195, cy = 58, inner = 36.8, outer = 49.3, span = 154;
         band(c, cx, cy, inner, outer, -span, span, GAUGE);
         double force = force(s);
@@ -251,10 +267,11 @@ final class Br442Screens {
         }
         for (int i = -5; i <= 5; i++) {
             double a = Math.toRadians(i * span / 5);
-            centered(c, Integer.toString(Math.abs(i) * 20), cx + 31.5 * Math.sin(a), cy - 31.5 * Math.cos(a),
+            int value = Math.abs(i) * (kiloNewtonScale ? (i < 0 ? 30 : 15) : 20);
+            centered(c, Integer.toString(value), cx + 31.5 * Math.sin(a), cy - 31.5 * Math.cos(a),
                     0.72f, WHITE);
         }
-        centered(c, "%", cx, cy, 0.95f, WHITE);
+        centered(c, kiloNewtonScale ? "kN" : "%", cx, cy, 0.95f, WHITE);
 
         double a = Math.toRadians(span * Math.max(-1, Math.min(1, s.setPoint())));
         double sin = Math.sin(a), cos = Math.cos(a);
@@ -349,7 +366,7 @@ final class Br442Screens {
         rect(c, x2 - width, y1 + width, x2, y2 - width, color);
     }
 
-    private static void rect(Canvas c, double x1, double y1, double x2, double y2, int color) {
+    static void rect(Canvas c, double x1, double y1, double x2, double y2, int color) {
         c.quad(x1, y1, x1, y2, x2, y2, x2, y1, color);
     }
 
@@ -357,7 +374,7 @@ final class Br442Screens {
         c.quad(x1, y1, x2, y2, x3, y3, x3, y3, color);
     }
 
-    private static void segment(Canvas c, double x1, double y1, double x2, double y2, float width, int color) {
+    static void segment(Canvas c, double x1, double y1, double x2, double y2, float width, int color) {
         double length = Math.hypot(x2 - x1, y2 - y1);
         if (length == 0)
             return;
@@ -412,7 +429,7 @@ final class Br442Screens {
         }
     }
 
-    private static void circle(Canvas c, double cx, double cy, double radius, float width, int color) {
+    static void circle(Canvas c, double cx, double cy, double radius, float width, int color) {
         arc(c, cx, cy, radius, 0, 2 * Math.PI, width, color);
     }
 
@@ -424,7 +441,7 @@ final class Br442Screens {
         left(c, value, x - (c.textWidth(value) - 1) * scale, centreY, scale, color);
     }
 
-    private static void centered(Canvas c, String value, double centreX, double centreY, float scale, int color) {
+    static void centered(Canvas c, String value, double centreX, double centreY, float scale, int color) {
         left(c, value, centreX - (c.textWidth(value) - 1) * scale / 2, centreY, scale, color);
     }
 

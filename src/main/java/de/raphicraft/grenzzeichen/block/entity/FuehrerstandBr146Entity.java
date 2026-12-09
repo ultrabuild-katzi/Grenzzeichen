@@ -20,9 +20,6 @@ public class FuehrerstandBr146Entity extends FuehrerstandEntity {
 
     private boolean accelerating;
     private boolean braking;
-    private boolean trainDataAvailable;
-    private double speedKmh;
-    private boolean backwards;
     private DoorPhase doorPhase = DoorPhase.CLOSED;
     private Traction traction = Traction.IDLE;
     private double ampere;
@@ -35,6 +32,7 @@ public class FuehrerstandBr146Entity extends FuehrerstandEntity {
     public int getAttachedSeats() { return attachedSeats; }
 
     public void attach(int seat) {
+        if (Br146Layout.seatBlock(getCachedState(), seat) == null || (attachedSeats & seat) != 0) return;
         attachedSeats |= seat;
         markDirty();
         if (world != null)
@@ -60,24 +58,6 @@ public class FuehrerstandBr146Entity extends FuehrerstandEntity {
 
     public boolean isBraking() {
         return braking;
-    }
-
-    public void setTrainData(double speedKmh, boolean backwards) {
-        this.trainDataAvailable = true;
-        this.speedKmh = speedKmh;
-        this.backwards = backwards;
-    }
-
-    public boolean hasTrainData() {
-        return trainDataAvailable;
-    }
-
-    public double getSpeedKmh() {
-        return speedKmh;
-    }
-
-    public boolean isBackwards() {
-        return backwards;
     }
 
     public DoorPhase getDoorPhase() {
@@ -152,7 +132,7 @@ public class FuehrerstandBr146Entity extends FuehrerstandEntity {
     @Override
     public void readNbt(NbtCompound nbt) {
         super.readNbt(nbt);
-        attachedSeats = nbt.getInt(Br146Layout.SEATS) & (Br146Layout.DRIVER | Br146Layout.SECOND);
+        attachedSeats = nbt.getInt(Br146Layout.SEATS) & Br146Layout.supportedSeats(getCachedState());
         modelOffsetX = nbt.getInt("ModelOffsetX");
         modelOffsetY = nbt.getInt("ModelOffsetY");
         modelOffsetZ = nbt.getInt("ModelOffsetZ");
