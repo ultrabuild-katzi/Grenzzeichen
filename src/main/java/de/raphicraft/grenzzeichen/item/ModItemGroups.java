@@ -30,6 +30,9 @@ public class ModItemGroups {
                         entries.add(ModBlocks.GRAY_IRON_BLOCK);
                         entries.add(ModBlocks.FAHRDIENSTLEITERKASTEN);
                         entries.add(ModBlocks.FUEHRERSTAND);
+                        entries.add(ModBlocks.FUEHRERSTAND_BR_146);
+                        entries.add(ModBlocks.BR_146_DRIVER_SEAT);
+                        entries.add(ModBlocks.BR_146_SECOND_SEAT);
                         entries.add(ModBlocks.DRUCKLUFTGERUEST);
                         entries.add(ModBlocks.DRUCKLUFTGERUEST2);
                         entries.add(ModBlocks.DRUCKLUFTGERUEST3);
@@ -171,4 +174,3 @@ public class ModItemGroups {
         Grenzzeichen.LOGGER.info("Registering Item Groups for " + Grenzzeichen.MOD_ID);
     }
 }
-

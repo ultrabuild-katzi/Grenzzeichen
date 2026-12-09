@@ -3,6 +3,7 @@ package de.raphicraft.grenzzeichen;
 import de.raphicraft.grenzzeichen.block.ModBlocks;
 import de.raphicraft.grenzzeichen.block.entity.ModBlockEntities;
 import de.raphicraft.grenzzeichen.commands.SpawnCommands;
+import de.raphicraft.grenzzeichen.network.Br146OffsetNetworking;
 import de.raphicraft.grenzzeichen.compat.CreateCompat;
 import de.raphicraft.grenzzeichen.compat.CreateContentCompat;
 import de.raphicraft.grenzzeichen.item.ModItemGroups;
@@ -27,6 +28,7 @@ public class Grenzzeichen implements ModInitializer {
     @Override
     public void onInitialize() {
         ModBlocks.registerModBlocks();
+        Br146OffsetNetworking.registerServer();
         ModItems.registerModItems();
         if(CreateCompat.IS_CREATE_AVAILABLE)
             CreateContentCompat.register();

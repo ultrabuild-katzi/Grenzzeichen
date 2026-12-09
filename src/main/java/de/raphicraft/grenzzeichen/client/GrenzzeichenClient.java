@@ -24,11 +24,14 @@ public class GrenzzeichenClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        Br146OffsetClientNetworking.register();
+        Br146TrainStateClientNetworking.register();
         BlockEntityRendererFactories.register(ModBlockEntities.ORBY_ENTITY, OrbyRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.HAUPTSIGNALBRUECKEENTITY, HauptsignalbrueckeRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.HAUPTSIGNALBLOCKENTITY, HauptsignalblockRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.VORSIGNALENTITY, VorsignalRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.FUEHRERSTAND_ENTITY, FuehrerstandRenderer::new);
+        BlockEntityRendererFactories.register(ModBlockEntities.FUEHRERSTAND_BR_146_ENTITY, FuehrerstandRenderer::new);
         BlockEntityRendererFactories.register(ModBlockEntities.ROTATED_SIGNAL, RotatedSignalBlockRenderer::new);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

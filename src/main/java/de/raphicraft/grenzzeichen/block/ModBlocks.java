@@ -114,6 +114,15 @@ public static final Block WEICHENSIGNAL = registerWithItem("weichensignal", new 
             AbstractBlock.Settings.create().strength(1.5F, 6.0F)
                     .requiresTool().nonOpaque()));
 
+    public static final Block FUEHRERSTAND_BR_146 = registerWithItem("fuehrerstand_br_146", new FuehrerstandBr146(
+            AbstractBlock.Settings.create().strength(1.5F, 6.0F)
+                    .requiresTool().nonOpaque()));
+
+    public static final Block BR_146_DRIVER_SEAT = registerWithItem("br_146_driver_seat", new Br146Seat(
+            AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque()));
+    public static final Block BR_146_SECOND_SEAT = registerWithItem("br_146_second_seat", new Br146Seat(
+            AbstractBlock.Settings.create().strength(1.5F, 6.0F).requiresTool().nonOpaque()));
+
     public static final Block WHITESTONE = registerWithItem("whitestone", new Block(
             AbstractBlock.Settings.create().strength(1.5F, 6.0F)
                     .requiresTool()));

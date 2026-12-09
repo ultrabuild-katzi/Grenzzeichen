@@ -91,6 +91,15 @@ java {
     withSourcesJar()
 }
 
+// Loom/Gradle may run on a newer JDK, but Minecraft 1.20.1 needs Java 17.
+tasks.withType(JavaExec).configureEach {
+    if (name in ["runClient", "runServer", "runDatagen"]) {
+        javaLauncher = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
+}
+
 jar {
     from("LICENSE") {
         rename { "${it}_${project.archivesBaseName}" }

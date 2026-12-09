@@ -18,8 +18,8 @@ public class CarriageContraptionEntityMixin {
             require = 0
     )
     public Direction control(Direction instance, @Local(name = "info") StructureTemplate.StructureBlockInfo info) {
-        return info.state().getBlock() == ModBlocks.FUEHRERSTAND ? instance.rotateYClockwise() : instance.rotateYCounterclockwise();
+        return info != null && info.state().isOf(ModBlocks.FUEHRERSTAND)
+                ? instance.rotateYClockwise() : instance.rotateYCounterclockwise();
     }
 
 }
-

@@ -2,6 +2,7 @@ package de.raphicraft.grenzzeichen.block.entity;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.util.math.BlockPos;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
@@ -18,7 +19,11 @@ public class FuehrerstandEntity extends BlockEntity implements GeoBlockEntity {
     private final AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
 
     public FuehrerstandEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.FUEHRERSTAND_ENTITY, pos, state);
+        this(ModBlockEntities.FUEHRERSTAND_ENTITY, pos, state);
+    }
+
+    protected FuehrerstandEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     @Override
@@ -36,4 +41,3 @@ public class FuehrerstandEntity extends BlockEntity implements GeoBlockEntity {
         return cache;
     }
 }
-

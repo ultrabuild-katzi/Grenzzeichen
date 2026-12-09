@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "grenzzeichen:block/br_146_driver_seat" },
+    "facing=east": { "model": "grenzzeichen:block/br_146_driver_seat", "y": 90 },
+    "facing=south": { "model": "grenzzeichen:block/br_146_driver_seat", "y": 180 },
+    "facing=west": { "model": "grenzzeichen:block/br_146_driver_seat", "y": 270 }
+  }
+}

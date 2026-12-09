@@ -39,22 +39,33 @@ public class CarriageContraptionMixin {
     public void allowUsageOfFuehrerstand(World world, BlockPos pos, CallbackInfoReturnable<Pair<StructureTemplate.StructureBlockInfo, BlockEntity>> cir) {
         BlockState blockState = world.getBlockState(pos);
 
-        if (blockState.isOf(ModBlocks.FUEHRERSTAND)) {
+        if (blockState.isOf(ModBlocks.FUEHRERSTAND) || blockState.isOf(ModBlocks.FUEHRERSTAND_BR_146)) {
             if (!blockState.contains(FUEHRERSTAND.FACING)) {
                 return;
             }
 
             Direction facing = blockState.get(FUEHRERSTAND.FACING);
             if (facing.getAxis() != this.assemblyDirection.getAxis()) {
-//                this.sidewaysControls = true;
+                if (blockState.isOf(ModBlocks.FUEHRERSTAND_BR_146))
+                    this.sidewaysControls = true;
             } else {
-                boolean forwards = facing.getOpposite() == this.assemblyDirection;
+                boolean forwards = blockState.isOf(ModBlocks.FUEHRERSTAND_BR_146)
+                        ? facing == this.assemblyDirection
+                        : facing.getOpposite() == this.assemblyDirection;
                 if (forwards)
                     this.forwardControls = true;
                 else
                     this.backwardControls = true;
             }
         }
+    }
+
+    @Inject(method = "inControl", at = @At("HEAD"), cancellable = true)
+    private void recognizeBr146Conductor(BlockPos pos, Direction direction, CallbackInfoReturnable<Boolean> cir) {
+        StructureTemplate.StructureBlockInfo info = ((CarriageContraption) (Object) this)
+                .getBlocks().get(pos.offset(direction));
+        if (info != null && info.state().isOf(ModBlocks.FUEHRERSTAND_BR_146))
+            cir.setReturnValue(info.state().get(FUEHRERSTAND.FACING) == direction.getOpposite());
     }
 
 }

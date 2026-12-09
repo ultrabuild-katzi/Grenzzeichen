@@ -1,0 +1,79 @@
+package de.raphicraft.grenzzeichen.block.settings;
+
+import com.simibubi.create.AllItems;
+import de.raphicraft.grenzzeichen.block.ModBlocks;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.*;
+import net.minecraft.util.shape.VoxelShape;
+import org.jetbrains.annotations.Nullable;
+
+public final class Br146Layout {
+    public static final int DRIVER = 1, SECOND = 2;
+    public static final String SEATS = "AttachedSeats";
+    public static final double RIDING_HEIGHT = 7 / 16.;
+
+    private Br146Layout() {}
+
+    public static int seatItem(ItemStack stack) {
+        return stack.isOf(ModBlocks.BR_146_DRIVER_SEAT.asItem()) ? DRIVER
+                : stack.isOf(ModBlocks.BR_146_SECOND_SEAT.asItem()) ? SECOND : 0;
+    }
+
+    public static boolean cabTool(ItemStack stack) {
+        return stack.isEmpty() || seatItem(stack) != 0 || AllItems.WRENCH.isIn(stack);
+    }
+
+    public static Vec3i offset(@Nullable NbtCompound nbt) {
+        return nbt == null ? Vec3i.ZERO : new Vec3i(nbt.getInt("ModelOffsetX"), nbt.getInt("ModelOffsetY"), nbt.getInt("ModelOffsetZ"));
+    }
+
+    // The leg openings run from 3.5 to 17 pixels on either side of the center pillar.
+    public static double seatX(int seat) { return (seat == DRIVER ? -10.25 : 10.25) / 16; }
+    public static final double SEAT_Z = -21 / 16.;
+
+    public static Vec3d modelOffset(BlockState state, Vec3i offset) {
+        Vec3i horizontal = FuehrerstandBr146.offsetToWorld(state, offset.getX(), offset.getZ());
+        return new Vec3d(horizontal.getX(), offset.getY(), horizontal.getZ()).multiply(1 / 16.);
+    }
+
+    public static Vec3d seatCenter(BlockPos pos, BlockState state, Vec3i offset, int seat) {
+        Direction front = state.get(FUEHRERSTAND.FACING);
+        return Vec3d.ofBottomCenter(pos).add(modelOffset(state, offset))
+                .add(Vec3d.of(front.rotateYClockwise().getVector()).multiply(seatX(seat)))
+                .add(Vec3d.of(front.getVector()).multiply(-SEAT_Z));
+    }
+
+    public static VoxelShape desk(BlockState state, Vec3i offset) {
+        boolean alongZ = state.get(FUEHRERSTAND.FACING).getAxis() == Direction.Axis.Z;
+        Vec3d delta = modelOffset(state, offset);
+        return Block.createCuboidShape(alongZ ? -16 : 0, 0, alongZ ? 0 : -16,
+                alongZ ? 32 : 16, 16, alongZ ? 16 : 32).offset(delta.x, delta.y, delta.z);
+    }
+
+    public record Hit(int seat, BlockHitResult result) {}
+
+    @Nullable
+    public static Hit trace(BlockPos pos, BlockState state, Vec3i offset, int seats, Vec3d start, Vec3d end) {
+        BlockHitResult desk = desk(state, offset).raycast(start, end, pos);
+        Hit best = desk == null ? null : new Hit(0, desk);
+        Direction outward = state.get(FUEHRERSTAND.FACING);
+        for (int seat = DRIVER; seat <= SECOND; seat <<= 1) {
+            if ((seats & seat) == 0) continue;
+            Vec3d center = seatCenter(BlockPos.ORIGIN, state, offset, seat);
+            Vec3d back = center.add(Vec3d.of(outward.getVector()).multiply(4.5 / 16.));
+            boolean alongZ = outward.getAxis() == Direction.Axis.Z;
+            VoxelShape shape = net.minecraft.util.shape.VoxelShapes.union(
+                    Block.createCuboidShape(-6, 0, -6, 6, 12, 6).offset(center.x, 0, center.z),
+                    Block.createCuboidShape(alongZ ? -6 : -2, 11, alongZ ? -2 : -6,
+                            alongZ ? 6 : 2, seat == DRIVER ? 31 : 24, alongZ ? 2 : 6).offset(back.x, 0, back.z));
+            BlockHitResult hit = shape.offset(0, center.y, 0).raycast(start, end, pos);
+            if (hit != null && (best == null || start.squaredDistanceTo(hit.getPos()) < start.squaredDistanceTo(best.result.getPos())))
+                best = new Hit(seat, hit);
+        }
+        return best;
+    }
+}
