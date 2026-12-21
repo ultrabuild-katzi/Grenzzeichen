@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "grenzzeichen:traincap",
+    "grenzzeichen:fuehrerstand_br_143",
+    "grenzzeichen:fuehrerstand_br_146",
+    "grenzzeichen:fuehrerstand_br_403",
+    "grenzzeichen:fuehrerstand_br_440",
+    "grenzzeichen:fuehrerstand_br_442",
+    "grenzzeichen:fuehrerstand_br_642",
+    "grenzzeichen:fuehrerstand_br_766"
+  ]
+}
