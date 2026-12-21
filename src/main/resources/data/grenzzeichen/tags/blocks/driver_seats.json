@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "grenzzeichen:br_143_driver_seat",
+    "grenzzeichen:br_146_driver_seat",
+    "grenzzeichen:br_403_driver_seat",
+    "grenzzeichen:br_440_driver_seat",
+    "grenzzeichen:br_442_driver_seat",
+    "grenzzeichen:br_642_driver_seat",
+    "grenzzeichen:br_766_driver_seat"
+  ]
+}

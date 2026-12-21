@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "grenzzeichen:fuehrerstand",
+    "#grenzzeichen:driver_caps"
+  ]
+}

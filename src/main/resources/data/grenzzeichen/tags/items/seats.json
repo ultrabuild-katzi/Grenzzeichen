@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#grenzzeichen:driver_seats",
+    "#grenzzeichen:second_seats"
+  ]
+}
